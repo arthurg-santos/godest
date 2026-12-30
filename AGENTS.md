@@ -21,7 +21,7 @@ Não substituir essas tecnologias por alternativas, inclusive opções propriet�
 
 Integração atual:
 
-- Mapa: MapLibre 13.6.1, estilo Positron hospedado pelo OpenFreeMap (`https://tiles.openfreemap.org/styles/positron`), tiles vetoriais do OpenMapTiles sem chave. A URL do estilo fica em `MapController`.
+- Mapa: MapLibre 13.6.1 no artefato OpenGL ES (`android-sdk-opengl`), estilo Positron hospedado pelo OpenFreeMap (`https://tiles.openfreemap.org/styles/positron`), tiles vetoriais do OpenMapTiles sem chave. A URL do estilo fica em `MapController`. O backend Vulkan padrão do MapLibre 13 crashou em aparelho real logo após a abertura; OpenGL ES é a variante de compatibilidade e não deve ser trocada de volta sem teste em aparelho.
 - Busca de endereços: Nominatim público, em `PlaceSearchRepository`. Uso leve, de desenvolvimento; para volume, trocar a base para instância própria.
 - Rota: Valhalla público da OSM Deutschland (`https://valhalla1.openstreetmap.de`), custo `auto`, shape polyline6. Para volume, trocar a base para um servidor próprio; o contrato é o mesmo.
 - Voz: Piper pt_BR Faber Medium executado no aparelho via sherpa-onnx. Arquivo Kotlin upstream vendorizado em `com/k2fsa/sherpa/onnx/Tts.kt`, bibliotecas nativas em `app/src/main/jniLibs/` (arm64-v8a e x86_64, únicas ABIs publicadas), modelo baixado na primeira navegação para o armazenamento interno. Sem modelo ou sem rede, a navegação segue só com texto na tela.
