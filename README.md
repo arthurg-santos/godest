@@ -81,4 +81,8 @@ O APK de debug sai em `app/build/outputs/apk/debug/`. Ele fica perto de 100 MB p
 
 O padrão é seguir o tema do sistema. Em Ajustes é possível fixar o tema claro ou o escuro. A preferência fica salva no aparelho e vale nas próximas aberturas.
 
+## Atribuições
+
+Dados de mapa, busca e rotas © OpenStreetMap contributors (ODbL). O botão de atribuição do mapa e a seção Atribuições em Ajustes creditam OpenStreetMap, OpenFreeMap, Natural Earth, Nominatim, Valhalla, MapLibre, sherpa-onnx e a voz Piper. Detalhes e licenças em `THIRD_PARTY_NOTICES.md`.
+
 Consulte o `AGENTS.md` para as convenções e decisões permanentes do projeto.

@@ -32,4 +32,25 @@
     <string name="voice_unavailable">Voz indisponível. Siga as instruções na tela.</string>
     <string name="arrived_speech">Você chegou ao destino.</string>
     <string name="distance_from_here">%1$s daqui</string>
+    <string name="attributions">Atribuições</string>
+    <string name="attribution_data">Dados e serviços</string>
+    <string name="attribution_code">Código aberto</string>
+    <string name="attr_osm_title">OpenStreetMap contributors</string>
+    <string name="attr_osm_desc">Dados do mapa, da busca e das rotas (ODbL)</string>
+    <string name="attr_openfreemap_title">OpenFreeMap</string>
+    <string name="attr_openfreemap_desc">Estilo Positron e tiles do mapa</string>
+    <string name="attr_naturalearth_title">Natural Earth</string>
+    <string name="attr_naturalearth_desc">Relevo sombreado do mapa (domínio público)</string>
+    <string name="attr_nominatim_title">Nominatim</string>
+    <string name="attr_nominatim_desc">Busca de endereços (OSM Deutschland)</string>
+    <string name="attr_valhalla_title">Valhalla</string>
+    <string name="attr_valhalla_desc">Cálculo de rotas (OSM Deutschland)</string>
+    <string name="attr_maplibre_title">MapLibre Native</string>
+    <string name="attr_maplibre_desc">SDK do mapa (licença BSD)</string>
+    <string name="attr_sherpa_title">sherpa-onnx</string>
+    <string name="attr_sherpa_desc">Motor de voz no aparelho (Apache 2.0)</string>
+    <string name="attr_piper_title">Voz Piper Faber (pt-BR)</string>
+    <string name="attr_piper_desc">Síntese de voz (CC0)</string>
+    <string name="search_attribution">Resultados © OpenStreetMap contributors</string>
+    <string name="route_attribution">Rota Valhalla • Dados © OpenStreetMap contributors</string>
 </resources>

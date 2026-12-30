@@ -168,6 +168,12 @@ fun MapScreen(
                             )
                         }
                     }
+                    Text(
+                        text = stringResource(R.string.search_attribution),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
                 }
 
                 state.searchError?.let { error ->
@@ -389,6 +395,12 @@ private fun RoutePreviewCard(
                 ),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(top = 12.dp),
+            )
+            Text(
+                text = stringResource(R.string.route_attribution),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
             )
             Row(
                 modifier = Modifier
