@@ -19,17 +19,18 @@ Este arquivo registra as decisões permanentes do projeto. Mudanças nelas exige
 
 Não substituir essas tecnologias por alternativas, inclusive opções proprietárias. Não depender de APIs pagas nem de serviços proprietários obrigatórios.
 
-Valhalla, Piper e MapLibre ainda não foram integrados. Não criar stubs, interfaces ou implementações vazias fingindo essas integrações. Quando cada integração entrar, ela ganha o próprio pacote e código real:
+Integração atual:
 
-- mapa: dentro da feature de mapa (`ui/map/` cresce ou vira feature própria, conforme o tamanho)
-- roteamento: pacote próprio fora da UI, consumido pela tela de navegação
-- localização: pacote próprio fora da UI, sem acoplar sensor a composable
-- voz: pacote próprio fora da UI, com os arquivos do modelo Piper fora do código-fonte versionado quando forem grandes
+- Mapa: MapLibre 13.6.1, estilo Positron hospedado pelo OpenFreeMap (`https://tiles.openfreemap.org/styles/positron`), tiles vetoriais do OpenMapTiles sem chave. A URL do estilo fica em `MapController`.
+- Busca de endereços: Nominatim público, em `PlaceSearchRepository`. Uso leve, de desenvolvimento; para volume, trocar a base para instância própria.
+- Rota: Valhalla público da OSM Deutschland (`https://valhalla1.openstreetmap.de`), custo `auto`, shape polyline6. Para volume, trocar a base para um servidor próprio; o contrato é o mesmo.
+- Voz: Piper pt_BR Faber Medium executado no aparelho via sherpa-onnx. Arquivo Kotlin upstream vendorizado em `com/k2fsa/sherpa/onnx/Tts.kt`, bibliotecas nativas em `app/src/main/jniLibs/` (arm64-v8a e x86_64, únicas ABIs publicadas), modelo baixado na primeira navegação para o armazenamento interno. Sem modelo ou sem rede, a navegação segue só com texto na tela.
 
 ## Arquitetura
 
-- Uma activity, Compose em toda a UI, navegação com Navigation Compose em `ui/navigation/`.
-- Sem abstrações desnecessárias: sem camada de repositório para dado que não existe, sem ViewModel enquanto o estado cabe onde está. Abstrair quando houver segunda implementação real ou regra de negócio que precise de teste isolado.
+- Uma activity, Compose em toda a UI, navegação de telas com Navigation Compose em `ui/navigation/`.
+- Lógica de navegação fora de composables: `core/` concentra geo, localização (`LocationManager` do Android, sem serviços proprietários), busca, roteamento e voz. HTTP com `HttpURLConnection` e JSON com `org.json`, sem cliente HTTP novo.
+- Estado da tela de mapa em `NavigationViewModel`, exposto como `StateFlow`. `MapController` traduz estado para camadas do MapLibre (rota, destino, posição) e câmera.
 - Telas por feature em `ui/<feature>/`. Tema em `ui/theme/`.
 - `compileSdk`/`targetSdk` 37 e `minSdk` 26, definidos em `app/build.gradle.kts`.
 
@@ -41,9 +42,8 @@ Valhalla, Piper e MapLibre ainda não foram integrados. Não criar stubs, interf
 
 ## Permissões
 
-- Mínimo necessário, declaradas somente quando a funcionalidade que as usa for implementada.
-- Nesta etapa o app não declara nenhuma permissão. `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` e `INTERNET` só entram junto com localização e mapa, respectivamente, com uso real no código.
-- Nada de permissão preventiva "para o futuro".
+- Mínimo necessário, pedidas em tempo de execução somente quando a ação do usuário precisa delas (alvo de localização e cálculo de rota pedem localização; o restante funciona sem).
+- Declaradas: `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`.
 
 ## Identidade visual
 
@@ -64,5 +64,5 @@ Corrigir erros de Kotlin, Gradle e configuração até compilar. Não declarar s
 
 ## Git
 
-- Commits em inglês, no formato Conventional Commits, por exemplo `chore: initialize GoDest Android project`.
+- Commits em inglês, no formato Conventional Commits, por exemplo `feat: integrate MapLibre navigation map`.
 - Não versionar `local.properties`, `.idea/`, builds nem APKs. Ver `.gitignore`.

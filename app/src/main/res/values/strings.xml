@@ -1,7 +1,5 @@
 <resources>
     <string name="app_name">GoDest</string>
-    <string name="map_tagline">Navegação automotiva</string>
-    <string name="map_not_configured">O mapa ainda não foi integrado.</string>
     <string name="settings">Ajustes</string>
     <string name="back">Voltar</string>
     <string name="appearance">Aparência</string>
@@ -11,4 +9,26 @@
     <string name="theme_light_description">Fundo claro, símbolos escuros</string>
     <string name="theme_dark">Escuro</string>
     <string name="theme_dark_description">Fundo escuro, símbolos claros</string>
+    <string name="search_hint">Para onde você vai?</string>
+    <string name="search_action">Buscar</string>
+    <string name="searching">Buscando endereços…</string>
+    <string name="search_no_results">Nenhum endereço encontrado para “%1$s”.</string>
+    <string name="search_failed">Não foi possível buscar o endereço. Verifique a conexão.</string>
+    <string name="locate_content_description">Minha localização</string>
+    <string name="location_denied_hint">Toque no alvo para permitir sua localização.</string>
+    <string name="location_needed">Localização necessária para calcular a rota. Toque no alvo para permitir o acesso.</string>
+    <string name="route_calculating">Calculando rota…</string>
+    <string name="route_failed">Não foi possível calcular a rota. Tente de novo.</string>
+    <string name="route_summary">%1$s • %2$s</string>
+    <string name="remaining_summary">Restam %1$s • %2$s</string>
+    <string name="maneuver_distance">em %1$s</string>
+    <string name="start_navigation">Iniciar navegação</string>
+    <string name="stop_navigation">Encerrar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="navigation_continue">Continue dirigindo</string>
+    <string name="arrived_title">Você chegou ao destino</string>
+    <string name="arrived_action">Concluir</string>
+    <string name="voice_downloading">Baixando a voz de navegação…</string>
+    <string name="voice_unavailable">Voz indisponível. Siga as instruções na tela.</string>
+    <string name="arrived_speech">Você chegou ao destino.</string>
 </resources>

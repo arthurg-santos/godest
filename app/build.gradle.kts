@@ -15,6 +15,11 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+
+        // sherpa-onnx (voz Piper) é distribuído apenas para estas ABIs.
+        ndk {
+            abiFilters.addAll(listOf("arm64-v8a", "x86_64"))
+        }
     }
 
     buildTypes {
@@ -41,5 +46,9 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.maplibre.android.sdk)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.commons.compress)
     testImplementation(libs.junit)
 }
