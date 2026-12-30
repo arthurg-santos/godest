@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">GoDest</string>
+    <string name="map_tagline">Navegação automotiva</string>
+    <string name="map_not_configured">O mapa ainda não foi integrado.</string>
+    <string name="settings">Ajustes</string>
+    <string name="back">Voltar</string>
+    <string name="appearance">Aparência</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_system_description">Segue o tema do aparelho</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_light_description">Fundo claro, símbolos escuros</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="theme_dark_description">Fundo escuro, símbolos claros</string>
+</resources>
