@@ -1,9 +1,11 @@
 package br.com.godest.core.search
 
 import br.com.godest.core.geo.GeoPoint
+import br.com.godest.core.geo.distanceMeters
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -13,6 +15,10 @@ data class PlaceResult(
     val address: String,
     val point: GeoPoint,
 )
+
+/** Ordena resultados pela distância a partir de [origin], mais perto primeiro. */
+fun sortByDistance(results: List<PlaceResult>, origin: GeoPoint): List<PlaceResult> =
+    results.sortedBy { result -> distanceMeters(origin, result.point) }
 
 /**
  * Busca de endereços no Nominatim (OpenStreetMap).
@@ -24,9 +30,27 @@ class PlaceSearchRepository(
     private val baseUrl: String = DEFAULT_BASE_URL,
 ) {
 
-    suspend fun search(query: String): List<PlaceResult> = withContext(Dispatchers.IO) {
+    suspend fun search(query: String, near: GeoPoint? = null): List<PlaceResult> =
+        withContext(Dispatchers.IO) {
         val encodedQuery = URLEncoder.encode(query, Charsets.UTF_8.name())
-        val url = "$baseUrl/search?q=$encodedQuery&format=jsonv2&limit=8&accept-language=pt-BR"
+        val url = buildString {
+            append("$baseUrl/search?q=$encodedQuery&format=jsonv2&limit=20&accept-language=pt-BR")
+            if (near != null) {
+                // Viés de proximidade no servidor: caixa de ±2° ao redor da
+                // posição atual. Sem isso, o Nominatim ordena só pela
+                // importância global e um lugar na Itália vem antes do
+                // supermercado do bairro vizinho.
+                val viewbox = String.format(
+                    Locale.US,
+                    "%.6f,%.6f,%.6f,%.6f",
+                    near.longitude - VIEWBOX_HALF_WIDTH_DEGREES,
+                    near.latitude + VIEWBOX_HALF_WIDTH_DEGREES,
+                    near.longitude + VIEWBOX_HALF_WIDTH_DEGREES,
+                    near.latitude - VIEWBOX_HALF_WIDTH_DEGREES,
+                )
+                append("&viewbox=").append(viewbox)
+            }
+        }
         val connection = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = CONNECT_TIMEOUT_MS
@@ -43,7 +67,8 @@ class PlaceSearchRepository(
             if (responseCode !in 200..299) {
                 throw IllegalStateException("Nominatim respondeu HTTP $responseCode")
             }
-            parseResults(JSONArray(body))
+            val results = parseResults(JSONArray(body))
+            if (near != null) sortByDistance(results, near) else results
         } finally {
             connection.disconnect()
         }
@@ -67,5 +92,6 @@ class PlaceSearchRepository(
         const val USER_AGENT = "GoDest/1.0 (Android; arthurg.santos@proton.me)"
         const val CONNECT_TIMEOUT_MS = 15_000
         const val READ_TIMEOUT_MS = 15_000
+        const val VIEWBOX_HALF_WIDTH_DEGREES = 2.0
     }
 }

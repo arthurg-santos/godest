@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.com.godest.R
 import br.com.godest.core.geo.GeoPoint
+import br.com.godest.core.geo.distanceMeters
 import br.com.godest.core.search.PlaceResult
 import br.com.godest.core.voice.VoiceGuideState
 import java.util.Locale
@@ -162,6 +163,7 @@ fun MapScreen(
                         items(state.searchResults, key = { it.point.toKey() }) { result ->
                             PlaceResultItem(
                                 result = result,
+                                origin = state.location?.point,
                                 onClick = { navigationViewModel.onPlaceSelected(result) },
                             )
                         }
@@ -273,7 +275,7 @@ fun MapScreen(
 }
 
 @Composable
-private fun PlaceResultItem(result: PlaceResult, onClick: () -> Unit) {
+private fun PlaceResultItem(result: PlaceResult, origin: GeoPoint?, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -297,6 +299,17 @@ private fun PlaceResultItem(result: PlaceResult, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 4.dp),
             )
+            if (origin != null) {
+                Text(
+                    text = stringResource(
+                        R.string.distance_from_here,
+                        formatDistance(distanceMeters(origin, result.point)),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
         }
     }
 }

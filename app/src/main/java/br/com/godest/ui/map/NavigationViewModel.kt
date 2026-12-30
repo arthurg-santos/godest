@@ -113,7 +113,9 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
         _uiState.update { it.copy(searching = true, searchError = null, searchResults = emptyList()) }
         viewModelScope.launch {
             try {
-                val results = searchRepository.search(query)
+                val origin = _uiState.value.location?.point
+                    ?: locationSource.lastKnownLocation()?.point
+                val results = searchRepository.search(query, near = origin)
                 _uiState.update {
                     it.copy(
                         searching = false,
