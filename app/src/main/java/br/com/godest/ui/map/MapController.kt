@@ -37,10 +37,11 @@ class MapController(context: Context) {
 
     fun attach(mapRef: MapLibreMap) {
         map = mapRef
-        // Logo e atribuição ficam acima da barra de gestos do sistema,
-        // senão o botão de atribuição (ⓘ) fica sob a pílula de navegação.
+        // Logo e atribuição ficam acima da barra de gestos do sistema e
+        // longe da borda esquerda: a 12dp o botão (ⓘ) cai na zona do gesto
+        // de voltar e o toque não chega ao mapa.
         val bottomMargin = (36 * density).toInt()
-        val startMargin = (12 * density).toInt()
+        val startMargin = (40 * density).toInt()
         mapRef.uiSettings.setAttributionMargins(startMargin, 0, 0, bottomMargin)
         mapRef.uiSettings.setLogoMargins(startMargin, 0, 0, bottomMargin)
         mapRef.setStyle(Style.Builder().fromUri(STYLE_URL)) { loadedStyle ->
