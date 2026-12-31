@@ -1,5 +1,6 @@
 package br.com.godest.ui.map
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -23,7 +24,9 @@ import org.maplibre.android.style.sources.GeoJsonSource
  * Liga o MapLibreMap ao estado da navegação. Estilo Positron do OpenFreeMap:
  * vetor, dados OpenStreetMap, sem chave de API.
  */
-class MapController {
+class MapController(context: Context) {
+
+    private val density = context.resources.displayMetrics.density
 
     private var map: MapLibreMap? = null
     private var style: Style? = null
@@ -34,6 +37,12 @@ class MapController {
 
     fun attach(mapRef: MapLibreMap) {
         map = mapRef
+        // Logo e atribuição ficam acima da barra de gestos do sistema,
+        // senão o botão de atribuição (ⓘ) fica sob a pílula de navegação.
+        val bottomMargin = (36 * density).toInt()
+        val startMargin = (12 * density).toInt()
+        mapRef.uiSettings.setAttributionMargins(startMargin, 0, 0, bottomMargin)
+        mapRef.uiSettings.setLogoMargins(startMargin, 0, 0, bottomMargin)
         mapRef.setStyle(Style.Builder().fromUri(STYLE_URL)) { loadedStyle ->
             style = loadedStyle
             setupLayers(loadedStyle)
