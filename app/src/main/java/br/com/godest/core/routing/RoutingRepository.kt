@@ -71,7 +71,11 @@ fun translateManeuverInstruction(instruction: String, streetName: String?): Stri
 }
 
 private fun translateFallback(instruction: String, street: String?): String {
-    val streetPart = street?.let { " $it" }.orEmpty()
+    // "Vire à esquerda na Rua X"; nomes sem artigo claro ficam sem preposição.
+    val streetPart = street?.let { name ->
+        val feminineRoads = listOf("Rua ", "Avenida ", "Praça ", "Rodovia ", "Alameda ", "Travessa ", "Estrada ")
+        if (feminineRoads.any { name.startsWith(it) }) " na $name" else " $name"
+    }.orEmpty()
     return when {
         instruction.contains("You have arrived") ->
             "Você chegou ao destino."
@@ -94,9 +98,9 @@ private fun translateFallback(instruction: String, street: String?): String {
         instruction.contains("Turn right") ->
             "Vire à direita$streetPart."
         instruction.contains("Roundabout") ->
-            "Entre na rotatória$streetPart."
+            "Entre na rotatória."
         instruction.contains("Merge") ->
-            "Entre na via$streetPart."
+            "Entre na via."
         instruction.contains("Fork") ->
             "Siga pela bifurcação$streetPart."
         instruction.contains("Continue") || instruction.contains("Drive") || instruction.contains("Go") ->

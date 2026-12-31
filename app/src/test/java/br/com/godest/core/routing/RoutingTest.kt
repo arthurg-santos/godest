@@ -36,14 +36,14 @@ class RoutingTest {
             translateManeuverInstruction("Start out on Avenida Paulista.", "Avenida Paulista"),
         )
         assertEquals(
-            "Vire à esquerda Rua Venceslau Brás.",
+            "Vire à esquerda na Rua Venceslau Brás.",
             translateManeuverInstruction(
                 "Turn left toward Prefeitura/Gabinete.",
                 "Rua Venceslau Brás",
             ),
         )
         assertEquals(
-            "Vire à direita Praça da Sé.",
+            "Vire à direita na Praça da Sé.",
             translateManeuverInstruction("Turn right onto Praça da Sé.", "Praça da Sé"),
         )
         assertEquals(
@@ -87,6 +87,28 @@ class RoutingTest {
         assertEquals(
             2,
             advanceManeuverIndex(1, maneuvers, points, GeoPoint(0.0, 0.0029)),
+        )
+    }
+
+    @Test
+    fun advanceManeuverIndex_advancesAfterPassingCurvePoint() {
+        // Curva fechada: ponto além da curva está a >35m em linha reta do
+        // ponto da manobra, mas já passou dele ao longo da rota.
+        val points = listOf(
+            GeoPoint(0.0, 0.0),
+            GeoPoint(0.0, 0.001),
+            GeoPoint(0.001, 0.0015),
+        )
+        val maneuvers = listOf(
+            Maneuver("Siga", null, 100.0, beginShapeIndex = 0),
+            Maneuver("Vire", null, 100.0, beginShapeIndex = 1),
+            Maneuver("Chegou", null, 0.0, beginShapeIndex = 2),
+        )
+
+        // Passou dos dois pontos seguintes ao longo da rota: avança até a última.
+        assertEquals(
+            2,
+            advanceManeuverIndex(0, maneuvers, points, GeoPoint(0.001, 0.0015)),
         )
     }
 
