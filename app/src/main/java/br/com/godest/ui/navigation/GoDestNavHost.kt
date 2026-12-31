@@ -18,6 +18,8 @@ private object Routes {
 fun GoDestNavHost(
     themePreference: ThemePreference,
     onThemePreferenceChange: (ThemePreference) -> Unit,
+    dynamicColorEnabled: Boolean = true,
+    onDynamicColorEnabledChange: (Boolean) -> Unit = {},
     navController: NavHostController = rememberNavController(),
 ) {
     NavHost(
@@ -34,6 +36,8 @@ fun GoDestNavHost(
             SettingsScreen(
                 themePreference = themePreference,
                 onThemePreferenceChange = onThemePreferenceChange,
+                dynamicColorEnabled = dynamicColorEnabled,
+                onDynamicColorEnabledChange = onDynamicColorEnabledChange,
                 onBack = { navController.popBackStack() },
             )
         }

@@ -45,7 +45,7 @@ Integração atual:
 ## Tema
 
 - Padrão `SYSTEM`: acompanha o tema do sistema. Ajustes permite fixar claro ou escuro.
-- Esquema monocromático preto e branco derivado do logotipo: fundo claro com símbolo escuro, fundo escuro com símbolo claro. Sem cores dinâmicas do aparelho e sem matiz de marca inventada.
+- Cor dinâmica (Material You) ligada por padrão no Android 12+: o esquema vem do papel de parede do aparelho (`dynamicLightColorScheme`/`dynamicDarkColorScheme`). Desligar em Ajustes volta ao esquema monocromático preto e branco derivado do logotipo, que também é o padrão abaixo do Android 12. A cor primária do tema tinge rota, destino e posição no mapa.
 - Preferência persistida com `SharedPreferences` em `ThemePreferenceRepository`, apenas para a enum de tema.
 
 ## Permissões

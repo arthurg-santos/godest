@@ -24,13 +24,24 @@ class MainActivity : ComponentActivity() {
             var themePreference by remember {
                 mutableStateOf(themeRepository.readThemePreference())
             }
+            var dynamicColorEnabled by remember {
+                mutableStateOf(themeRepository.readDynamicColorEnabled())
+            }
 
-            GoDestTheme(preference = themePreference) {
+            GoDestTheme(
+                preference = themePreference,
+                dynamicColorEnabled = dynamicColorEnabled,
+            ) {
                 GoDestNavHost(
                     themePreference = themePreference,
                     onThemePreferenceChange = { preference ->
                         themePreference = preference
                         themeRepository.writeThemePreference(preference)
+                    },
+                    dynamicColorEnabled = dynamicColorEnabled,
+                    onDynamicColorEnabledChange = { enabled ->
+                        dynamicColorEnabled = enabled
+                        themeRepository.writeDynamicColorEnabled(enabled)
                     },
                 )
             }

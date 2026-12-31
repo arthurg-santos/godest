@@ -35,6 +35,7 @@ class MapController(context: Context) {
     private var destinationPoint: GeoPoint? = null
     private var locationPoint: GeoPoint? = null
     private var requestedStyleUrl: String = LIGHT_STYLE_URL
+    private var accentColor: Int = Color.rgb(17, 17, 18)
 
     /** Troca o estilo claro/escuro do mapa base, mantendo rota e marcadores. */
     fun setDarkStyle(dark: Boolean) {
@@ -64,6 +65,19 @@ class MapController(context: Context) {
             applyPendingData()
         }
         moveCamera(DEFAULT_CENTER, zoom = DEFAULT_ZOOM, bearing = 0f, animate = false)
+    }
+
+    /** Cor de destaque do tema (a primária) para rota, destino e posição. */
+    fun setAccentColor(argb: Int) {
+        if (argb == accentColor) return
+        accentColor = argb
+        val loadedStyle = style ?: return
+        loadedStyle.getLayer(ROUTE_LINE_LAYER_ID)
+            ?.setProperties(PropertyFactory.lineColor(argb))
+        loadedStyle.removeImage(DESTINATION_ICON_ID)
+        loadedStyle.addImage(DESTINATION_ICON_ID, destinationBitmap(argb))
+        loadedStyle.removeImage(LOCATION_ICON_ID)
+        loadedStyle.addImage(LOCATION_ICON_ID, locationBitmap(argb))
     }
 
     fun updateRoute(points: List<GeoPoint>) {
@@ -116,8 +130,8 @@ class MapController(context: Context) {
     }
 
     private fun setupLayers(loadedStyle: Style) {
-        loadedStyle.addImage(DESTINATION_ICON_ID, destinationBitmap())
-        loadedStyle.addImage(LOCATION_ICON_ID, locationBitmap())
+        loadedStyle.addImage(DESTINATION_ICON_ID, destinationBitmap(accentColor))
+        loadedStyle.addImage(LOCATION_ICON_ID, locationBitmap(accentColor))
 
         val routeSource = GeoJsonSource(ROUTE_SOURCE_ID, emptyGeoJson())
         loadedStyle.addSource(routeSource)
@@ -133,7 +147,7 @@ class MapController(context: Context) {
             LineLayer(ROUTE_LINE_LAYER_ID, ROUTE_SOURCE_ID).withProperties(
                 PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
                 PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
-                PropertyFactory.lineColor(Color.rgb(17, 17, 18)),
+                PropertyFactory.lineColor(accentColor),
                 PropertyFactory.lineWidth(5f),
             ),
         )
@@ -189,12 +203,12 @@ class MapController(context: Context) {
             .toString()
     }
 
-    private fun destinationBitmap(): Bitmap {
+    private fun destinationBitmap(color: Int): Bitmap {
         val width = 72
         val height = 96
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val pinPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(17, 17, 18) }
+        val pinPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
         val pinPath = Path().apply {
             moveTo(width / 2f, height.toFloat())
             lineTo(width * 0.12f, height * 0.48f)
@@ -211,22 +225,29 @@ class MapController(context: Context) {
             )
             close()
         }
+        // Contorno branco para o pino continuar visível nos dois estilos.
+        val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = Color.WHITE
+            style = Paint.Style.STROKE
+            strokeWidth = 6f
+        }
+        canvas.drawPath(pinPath, outlinePaint)
         canvas.drawPath(pinPath, pinPaint)
-        val centerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        val centerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = Color.WHITE }
         canvas.drawCircle(width / 2f, height * 0.28f, width * 0.16f, centerPaint)
         return bitmap
     }
 
-    private fun locationBitmap(): Bitmap {
+    private fun locationBitmap(color: Int): Bitmap {
         val size = 72
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
+            this.color = Color.WHITE
             setShadowLayer(6f, 0f, 2f, Color.argb(80, 0, 0, 0))
         }
         canvas.drawCircle(size / 2f, size / 2f, size * 0.34f, ringPaint)
-        val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(17, 17, 18) }
+        val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
         canvas.drawCircle(size / 2f, size / 2f, size * 0.20f, dotPaint)
         return bitmap
     }

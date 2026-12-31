@@ -3,6 +3,8 @@
     <string name="settings">Ajustes</string>
     <string name="back">Voltar</string>
     <string name="appearance">Aparência</string>
+    <string name="dynamic_color_title">Cores dinâmicas</string>
+    <string name="dynamic_color_description">Usar as cores do papel de parede (Material You)</string>
     <string name="theme_system">Sistema</string>
     <string name="theme_system_description">Segue o tema do aparelho</string>
     <string name="theme_light">Claro</string>

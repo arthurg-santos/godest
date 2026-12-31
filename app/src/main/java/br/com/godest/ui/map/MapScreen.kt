@@ -56,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -107,6 +108,10 @@ fun MapScreen(
     val useDarkTheme = resolveUseDarkTheme(themePreference, isSystemInDarkTheme())
     LaunchedEffect(useDarkTheme) {
         controller.setDarkStyle(useDarkTheme)
+    }
+    val accentColor = MaterialTheme.colorScheme.primary.toArgb()
+    LaunchedEffect(accentColor) {
+        controller.setAccentColor(accentColor)
     }
     LaunchedEffect(state.route?.points) {
         controller.updateRoute(state.route?.points.orEmpty())
