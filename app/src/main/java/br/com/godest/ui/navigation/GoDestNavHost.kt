@@ -27,6 +27,7 @@ fun GoDestNavHost(
         composable(Routes.MAP) {
             MapScreen(
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                themePreference = themePreference,
             )
         }
         composable(Routes.SETTINGS) {

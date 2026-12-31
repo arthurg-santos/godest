@@ -40,7 +40,7 @@
     <string name="attr_osm_title">OpenStreetMap contributors</string>
     <string name="attr_osm_desc">Dados do mapa, da busca e das rotas (ODbL)</string>
     <string name="attr_openfreemap_title">OpenFreeMap</string>
-    <string name="attr_openfreemap_desc">Estilo Positron e tiles do mapa</string>
+    <string name="attr_openfreemap_desc">Estilos claro e escuro e tiles do mapa</string>
     <string name="attr_naturalearth_title">Natural Earth</string>
     <string name="attr_naturalearth_desc">Relevo sombreado do mapa (domínio público)</string>
     <string name="attr_nominatim_title">Nominatim</string>

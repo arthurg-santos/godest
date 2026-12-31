@@ -21,8 +21,8 @@ import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 
 /**
- * Liga o MapLibreMap ao estado da navegação. Estilo Positron do OpenFreeMap:
- * vetor, dados OpenStreetMap, sem chave de API.
+ * Liga o MapLibreMap ao estado da navegação. Estilos claro (Positron) e
+ * escuro (dark) do OpenFreeMap: vetor, dados OpenStreetMap, sem chave.
  */
 class MapController(context: Context) {
 
@@ -34,6 +34,20 @@ class MapController(context: Context) {
     private var routePoints: List<GeoPoint> = emptyList()
     private var destinationPoint: GeoPoint? = null
     private var locationPoint: GeoPoint? = null
+    private var requestedStyleUrl: String = LIGHT_STYLE_URL
+
+    /** Troca o estilo claro/escuro do mapa base, mantendo rota e marcadores. */
+    fun setDarkStyle(dark: Boolean) {
+        val url = if (dark) DARK_STYLE_URL else LIGHT_STYLE_URL
+        if (url == requestedStyleUrl) return
+        requestedStyleUrl = url
+        val currentMap = map ?: return
+        currentMap.setStyle(Style.Builder().fromUri(url)) { loadedStyle ->
+            style = loadedStyle
+            setupLayers(loadedStyle)
+            applyPendingData()
+        }
+    }
 
     fun attach(mapRef: MapLibreMap) {
         map = mapRef
@@ -44,7 +58,7 @@ class MapController(context: Context) {
         val startMargin = (40 * density).toInt()
         mapRef.uiSettings.setAttributionMargins(startMargin, 0, 0, bottomMargin)
         mapRef.uiSettings.setLogoMargins(startMargin, 0, 0, bottomMargin)
-        mapRef.setStyle(Style.Builder().fromUri(STYLE_URL)) { loadedStyle ->
+        mapRef.setStyle(Style.Builder().fromUri(requestedStyleUrl)) { loadedStyle ->
             style = loadedStyle
             setupLayers(loadedStyle)
             applyPendingData()
@@ -218,7 +232,8 @@ class MapController(context: Context) {
     }
 
     private companion object {
-        const val STYLE_URL = "https://tiles.openfreemap.org/styles/positron"
+        const val LIGHT_STYLE_URL = "https://tiles.openfreemap.org/styles/positron"
+        const val DARK_STYLE_URL = "https://tiles.openfreemap.org/styles/dark"
         const val ROUTE_SOURCE_ID = "route-source"
         const val ROUTE_CASING_LAYER_ID = "route-casing-layer"
         const val ROUTE_LINE_LAYER_ID = "route-line-layer"

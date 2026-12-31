@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -67,6 +68,8 @@ import br.com.godest.core.geo.GeoPoint
 import br.com.godest.core.geo.distanceMeters
 import br.com.godest.core.search.PlaceResult
 import br.com.godest.core.voice.VoiceGuideState
+import br.com.godest.ui.theme.ThemePreference
+import br.com.godest.ui.theme.resolveUseDarkTheme
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -74,6 +77,7 @@ import kotlin.math.roundToInt
 @Composable
 fun MapScreen(
     onOpenSettings: () -> Unit,
+    themePreference: ThemePreference = ThemePreference.SYSTEM,
     navigationViewModel: NavigationViewModel = viewModel(),
 ) {
     val state by navigationViewModel.uiState.collectAsState()
@@ -100,6 +104,10 @@ fun MapScreen(
         )
     }
 
+    val useDarkTheme = resolveUseDarkTheme(themePreference, isSystemInDarkTheme())
+    LaunchedEffect(useDarkTheme) {
+        controller.setDarkStyle(useDarkTheme)
+    }
     LaunchedEffect(state.route?.points) {
         controller.updateRoute(state.route?.points.orEmpty())
     }
@@ -224,6 +232,7 @@ fun MapScreen(
 
             Row(
                 modifier = Modifier
+                    .navigationBarsPadding()
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 12.dp),

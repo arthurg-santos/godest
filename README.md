@@ -7,7 +7,7 @@ O app busca um endereço, calcula a rota de carro, desenha o caminho no mapa, ac
 ## Stack
 
 - Kotlin, Jetpack Compose com Material 3
-- MapLibre Native Android com o estilo Positron do OpenFreeMap, sobre dados OpenStreetMap, sem chave de API
+- MapLibre Native Android com os estilos claro (Positron) e escuro (dark) do OpenFreeMap conforme o tema, sobre dados OpenStreetMap, sem chave de API
 - Busca de endereços no Nominatim (OpenStreetMap)
 - Roteamento no Valhalla, pela instância pública de demonstração da OSM Deutschland
 - Voz Piper pt-BR Faber Medium, executada no aparelho via sherpa-onnx

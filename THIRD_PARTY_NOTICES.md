@@ -5,7 +5,7 @@ O GoDest usa dados, serviços e código de terceiros. Este arquivo lista os cré
 ## Dados geográficos e serviços
 
 - **OpenStreetMap contributors** — dados do mapa, da busca de endereços e das rotas exibidas no app. Licença Open Database License (ODbL). Créditos completos em <https://www.openstreetmap.org/copyright>.
-- **OpenFreeMap** — estilo Positron do mapa e tiles vetoriais servidos em tiles.openfreemap.org, com dados derivados do OpenStreetMap sob ODbL. Veja <https://openfreemap.org>.
+- **OpenFreeMap** — estilos claro (Positron) e escuro do mapa e tiles vetoriais servidos em tiles.openfreemap.org, com dados derivados do OpenStreetMap sob ODbL. Veja <https://openfreemap.org>.
 - **OpenMapTiles** — esquema e tiles vetoriais derivados do OpenStreetMap.
 - **Natural Earth** — relevo sombreado (camada raster do estilo do mapa). Dados em domínio público, <https://www.naturalearthdata.com/>.
 - **Nominatim (OSM Deutschland)** — serviço público de busca de endereços usado em tempo de execução. Veja a política de uso em <https://nominatim.org/>.
