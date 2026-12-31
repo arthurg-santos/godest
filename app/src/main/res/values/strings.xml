@@ -11,6 +11,7 @@
     <string name="theme_dark_description">Fundo escuro, símbolos claros</string>
     <string name="search_hint">Para onde você vai?</string>
     <string name="search_action">Buscar</string>
+    <string name="clear_search">Limpar busca</string>
     <string name="searching">Buscando endereços…</string>
     <string name="search_no_results">Nenhum endereço encontrado para “%1$s”.</string>
     <string name="search_failed">Não foi possível buscar o endereço. Verifique a conexão.</string>

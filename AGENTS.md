@@ -34,6 +34,14 @@ Integração atual:
 - Telas por feature em `ui/<feature>/`. Tema em `ui/theme/`.
 - `compileSdk`/`targetSdk` 37 e `minSdk` 26, definidos em `app/build.gradle.kts`.
 
+## Interface (Material 3)
+
+- Tela do mapa segue os componentes do Material 3, não campos e cartões montados à mão: `SearchBar` do Material 3 com resultados em tela cheia expansível e `ListItem` por resultado, botão flutuante pequeno para localização, e folha inferior persistente na prévia da rota, na navegação e na chegada.
+- A folha inferior usa os tokens da especificação: container `surfaceContainerLow`, cantos superiores de 28dp, elevação 1 e drag handle de 32x4dp centrado no topo.
+- A paleta monocromática é expressa pelos papéis tonais do Material 3 (`surfaceContainerLow` a `Highest`, `surfaceDim`/`surfaceBright`), não com superfícies em preto ou branco puro fora desses papéis.
+- Tema claro/escuro/sistema em `SingleChoiceSegmentedButtonRow`. Ícones pelos pacotes oficiais (`material-icons-core`), sem desenhar vetor à mão quando o ícone já existe no conjunto.
+- A versão atual do Material 3 no projeto (1.3.2 via BOM) usa a sobrecarga clássica do `SearchBar` (query/active), hoje marcada deprecated em favor da API com estado do 1.4+. Trocar de API somente junto com a atualização do BOM, testando em aparelho.
+
 ## Tema
 
 - Padrão `SYSTEM`: acompanha o tema do sistema. Ajustes permite fixar claro ou escuro.
