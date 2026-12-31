@@ -48,3 +48,20 @@ fun hasArrived(
     val destination = route.points.lastOrNull() ?: return false
     return distanceMeters(location, destination) <= DESTINATION_REACHED_THRESHOLD_METERS
 }
+
+/**
+ * Texto falado com antecedência, por exemplo
+ * "Em 300 metros, vire à esquerda na Rua X.".
+ */
+fun maneuverAheadAnnouncement(instruction: String, distanceMeters: Double): String {
+    val spokenDistance = if (distanceMeters >= 1_000) {
+        val kilometers = distanceMeters / 1_000.0
+        val formatted = String.format(java.util.Locale.forLanguageTag("pt-BR"), "%.1f", kilometers)
+        "$formatted quilômetros"
+    } else {
+        val rounded = (distanceMeters / 10.0).let { kotlin.math.round(it) * 10 }.toInt()
+        "${rounded.coerceAtLeast(10)} metros"
+    }
+    val loweredInstruction = instruction.replaceFirstChar { it.lowercase() }
+    return "Em $spokenDistance, $loweredInstruction"
+}

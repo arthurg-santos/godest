@@ -12,6 +12,7 @@ import br.com.godest.core.routing.ValhallaRoutingRepository
 import br.com.godest.core.routing.advanceManeuverIndex
 import br.com.godest.core.routing.distanceToNextManeuver
 import br.com.godest.core.routing.hasArrived
+import br.com.godest.core.routing.maneuverAheadAnnouncement
 import br.com.godest.core.search.PlaceResult
 import br.com.godest.core.search.PlaceSearchRepository
 import br.com.godest.R
@@ -58,6 +59,11 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
     private var locationJob: Job? = null
     private var routeJob: Job? = null
     private var voicePreparationJob: Job? = null
+
+    // Anúncios antecipados da próxima manobra: índice anunciado e estágio
+    // (0 = nada, 1 = anunciou a ~300m, 2 = anunciou a ~100m).
+    private var announcedManeuverIndex = -1
+    private var announcedStage = 0
 
     init {
         val granted = locationSource.hasLocationPermission()
@@ -143,6 +149,8 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun onPlaceSelected(place: PlaceResult) {
+        announcedManeuverIndex = -1
+        announcedStage = 0
         _uiState.update {
             it.copy(
                 destination = place,
@@ -174,6 +182,8 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
     fun onStartNavigation() {
         val state = _uiState.value
         if (state.route == null || state.navigationActive) return
+        announcedManeuverIndex = -1
+        announcedStage = 0
         _uiState.update {
             it.copy(
                 navigationActive = true,
@@ -186,6 +196,8 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun onStopNavigation() {
+        announcedManeuverIndex = -1
+        announcedStage = 0
         _uiState.update {
             it.copy(navigationActive = false, arrived = false, maneuverIndex = 0)
         }
@@ -233,18 +245,18 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
             points = route.points,
             location = deviceLocation.point,
         )
-        val maneuverChanged = newManeuverIndex != state.maneuverIndex
+        val distanceToNext = distanceToNextManeuver(
+            currentIndex = newManeuverIndex,
+            maneuvers = route.maneuvers,
+            points = route.points,
+            location = deviceLocation.point,
+        )
 
         _uiState.update {
             it.copy(
                 location = deviceLocation,
                 maneuverIndex = newManeuverIndex,
-                distanceToNextManeuverMeters = distanceToNextManeuver(
-                    currentIndex = newManeuverIndex,
-                    maneuvers = route.maneuvers,
-                    points = route.points,
-                    location = deviceLocation.point,
-                ),
+                distanceToNextManeuverMeters = distanceToNext,
                 remainingDistanceMeters = remainingDistanceMeters(
                     route.points,
                     deviceLocation.point,
@@ -252,8 +264,67 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
             )
         }
 
-        if (maneuverChanged) {
-            route.maneuvers.getOrNull(newManeuverIndex)?.let { maneuver ->
+        maybeAnnounceNextManeuver(route, newManeuverIndex, distanceToNext)
+    }
+
+    /**
+     * Anuncia a próxima manobra com antecedência: aos ~300m e de novo aos
+     * ~100m ("Em 300 metros, vire à esquerda..."). Falar só no ponto da
+     * curva seria tarde demais para o motorista se preparar.
+     */
+    private fun maybeAnnounceNextManeuver(
+        route: RouteData,
+        maneuverIndex: Int,
+        distanceToNextMeters: Double?,
+    ) {
+        val nextIndex = maneuverIndex + 1
+        if (distanceToNextMeters == null || nextIndex > route.maneuvers.lastIndex) return
+        if (announcedManeuverIndex != nextIndex) {
+            announcedManeuverIndex = nextIndex
+            announcedStage = 0
+        }
+        val instruction = route.maneuvers[nextIndex].instruction
+        when {
+            distanceToNextMeters <= 100.0 && announcedStage < 2 -> {
+                voiceGuide.speak(maneuverAheadAnnouncement(instruction, distanceToNextMeters))
+                announcedStage = 2
+            }
+            distanceToNextMeters <= 300.0 && announcedStage < 1 -> {
+                voiceGuide.speak(maneuverAheadAnnouncement(instruction, distanceToNextMeters))
+                announcedStage = 1
+            }
+        }
+    }
+
+    /** Anúncio inicial da próxima manobra, com a distância atual. */
+    private fun announceCurrentNextManeuver() {
+        val state = _uiState.value
+        val route = state.route ?: return
+        val maneuverIndex = state.maneuverIndex
+        val nextIndex = maneuverIndex + 1
+        val location = state.location?.point
+        val distanceToNext = if (location != null) {
+            distanceToNextManeuver(
+                currentIndex = maneuverIndex,
+                maneuvers = route.maneuvers,
+                points = route.points,
+                location = location,
+            )
+        } else {
+            null
+        }
+        if (nextIndex <= route.maneuvers.lastIndex && distanceToNext != null) {
+            voiceGuide.speak(
+                maneuverAheadAnnouncement(route.maneuvers[nextIndex].instruction, distanceToNext),
+            )
+            announcedManeuverIndex = nextIndex
+            announcedStage = when {
+                distanceToNext <= 100.0 -> 2
+                distanceToNext <= 300.0 -> 1
+                else -> 0
+            }
+        } else {
+            route.maneuvers.getOrNull(maneuverIndex)?.let { maneuver ->
                 voiceGuide.speak(maneuver.instruction)
             }
         }
@@ -268,9 +339,7 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
     private fun ensureVoicePrepared() {
         if (_uiState.value.voiceState == VoiceGuideState.READY) {
             if (_uiState.value.navigationActive) {
-                _uiState.value.route?.maneuvers?.firstOrNull()?.let { maneuver ->
-                    voiceGuide.speak(maneuver.instruction)
-                }
+                announceCurrentNextManeuver()
             }
             return
         }
@@ -285,9 +354,7 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
             val voiceState = voiceGuide.prepare()
             _uiState.update { it.copy(voiceState = voiceState) }
             if (voiceState == VoiceGuideState.READY && _uiState.value.navigationActive) {
-                _uiState.value.route?.maneuvers?.firstOrNull()?.let { maneuver ->
-                    voiceGuide.speak(maneuver.instruction)
-                }
+                announceCurrentNextManeuver()
             }
         }
     }
