@@ -30,6 +30,7 @@
     <string name="arrived_title">Você chegou ao destino</string>
     <string name="arrived_action">Concluir</string>
     <string name="voice_downloading">Baixando a voz de navegação…</string>
+    <string name="voice_preparing">Preparando a voz de navegação…</string>
     <string name="voice_unavailable">Voz indisponível. Siga as instruções na tela.</string>
     <string name="arrived_speech">Você chegou ao destino.</string>
     <string name="distance_from_here">%1$s daqui</string>

@@ -20,6 +20,7 @@ import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 enum class VoiceGuideState {
     NOT_PREPARED,
     DOWNLOADING,
+    PREPARING,
     READY,
     UNAVAILABLE,
 }
@@ -82,7 +83,8 @@ class PiperVoiceGuide(context: Context) {
         tts = null
     }
 
-    private fun isModelDownloaded(): Boolean =
+    /** Verdadeiro quando o modelo já foi baixado e extraído uma única vez. */
+    fun isModelDownloaded(): Boolean =
         File(voiceDirectory, MODEL_FILE_NAME).isFile &&
             File(voiceDirectory, TOKENS_FILE_NAME).isFile &&
             File(voiceDirectory, ESPEAK_DATA_DIRECTORY).isDirectory

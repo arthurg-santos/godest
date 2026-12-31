@@ -57,6 +57,7 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
 
     private var locationJob: Job? = null
     private var routeJob: Job? = null
+    private var voicePreparationJob: Job? = null
 
     init {
         val granted = locationSource.hasLocationPermission()
@@ -181,7 +182,7 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
                 arrived = false,
             )
         }
-        prepareVoiceAndAnnounceFirstManeuver()
+        ensureVoicePrepared()
     }
 
     fun onStopNavigation() {
@@ -258,9 +259,29 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    private fun prepareVoiceAndAnnounceFirstManeuver() {
-        viewModelScope.launch {
-            _uiState.update { it.copy(voiceState = VoiceGuideState.DOWNLOADING) }
+    /**
+     * Baixa o modelo Piper uma única vez (primeira rota calculada) e, nas
+     * aberturas seguintes, apenas carrega o modelo já salvo no aparelho.
+     * Se a navegação começar antes de ficar pronta, anuncia a primeira
+     * manobra assim que a voz estiver pronta.
+     */
+    private fun ensureVoicePrepared() {
+        if (_uiState.value.voiceState == VoiceGuideState.READY) {
+            if (_uiState.value.navigationActive) {
+                _uiState.value.route?.maneuvers?.firstOrNull()?.let { maneuver ->
+                    voiceGuide.speak(maneuver.instruction)
+                }
+            }
+            return
+        }
+        if (voicePreparationJob?.isActive == true) return
+        voicePreparationJob = viewModelScope.launch {
+            val initialState = if (voiceGuide.isModelDownloaded()) {
+                VoiceGuideState.PREPARING
+            } else {
+                VoiceGuideState.DOWNLOADING
+            }
+            _uiState.update { it.copy(voiceState = initialState) }
             val voiceState = voiceGuide.prepare()
             _uiState.update { it.copy(voiceState = voiceState) }
             if (voiceState == VoiceGuideState.READY && _uiState.value.navigationActive) {
@@ -298,6 +319,7 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
                         remainingDistanceMeters = route.distanceMeters,
                     )
                 }
+                ensureVoicePrepared()
             } catch (_: Exception) {
                 _uiState.update {
                     it.copy(

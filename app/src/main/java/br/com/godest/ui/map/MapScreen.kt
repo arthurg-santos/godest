@@ -183,20 +183,22 @@ fun MapScreen(
                                 },
                             )
                         }
-                        Spacer(Modifier.padding(start = 8.dp))
-                        FilledIconButton(
-                            onClick = onOpenSettings,
-                            modifier = Modifier.size(56.dp),
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor =
-                                    MaterialTheme.colorScheme.surfaceContainerHigh,
-                                contentColor = MaterialTheme.colorScheme.onSurface,
-                            ),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Settings,
-                                contentDescription = stringResource(R.string.settings),
-                            )
+                        if (!searchActive) {
+                            Spacer(Modifier.padding(start = 8.dp))
+                            FilledIconButton(
+                                onClick = onOpenSettings,
+                                modifier = Modifier.size(56.dp),
+                                colors = IconButtonDefaults.filledIconButtonColors(
+                                    containerColor =
+                                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                ),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Settings,
+                                    contentDescription = stringResource(R.string.settings),
+                                )
+                            }
                         }
                     }
 
@@ -335,12 +337,6 @@ private fun SearchResultsContent(
                 )
             }
             else -> {
-                Text(
-                    text = stringResource(R.string.search_hint),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp),
-                )
                 Spacer(Modifier.weight(1f))
             }
         }
@@ -560,6 +556,12 @@ private fun NavigationContent(state: NavigationUiState, onStop: () -> Unit) {
     when (state.voiceState) {
         VoiceGuideState.DOWNLOADING -> Text(
             text = stringResource(R.string.voice_downloading),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        VoiceGuideState.PREPARING -> Text(
+            text = stringResource(R.string.voice_preparing),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp),
