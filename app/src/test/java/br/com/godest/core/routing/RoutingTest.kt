@@ -57,6 +57,18 @@ class RoutingTest {
             "Você chegou ao destino.",
             translateManeuverInstruction("You have arrived at your destination.", null),
         )
+        assertEquals(
+            "Você chegou ao destino.",
+            translateManeuverInstruction("You have reached your destination.", null),
+        )
+        assertEquals(
+            "Seu destino está à direita.",
+            translateManeuverInstruction("Your destination is on the right.", null),
+        )
+        assertEquals(
+            "Seu destino está à esquerda.",
+            translateManeuverInstruction("Your destination is on the left.", null),
+        )
     }
 
     @Test

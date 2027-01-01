@@ -77,6 +77,13 @@ private fun translateFallback(instruction: String, street: String?): String {
         if (feminineRoads.any { name.startsWith(it) }) " na $name" else " $name"
     }.orEmpty()
     return when {
+        instruction.contains("destination", ignoreCase = true) -> when {
+            instruction.contains("on the right", ignoreCase = true) ->
+                "Seu destino está à direita."
+            instruction.contains("on the left", ignoreCase = true) ->
+                "Seu destino está à esquerda."
+            else -> "Você chegou ao destino."
+        }
         instruction.contains("You have arrived") ->
             "Você chegou ao destino."
         instruction.contains("U-turn") ->
