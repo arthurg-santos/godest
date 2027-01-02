@@ -30,4 +30,25 @@ class PlaceSearchTest {
 
         assertEquals(listOf(nearby, farther, italy), sorted)
     }
+
+    @Test
+    fun dedupeResults_removesIdenticalResultsKeepingOrder() {
+        // Caso real: "Schroeder" volta do Nominatim com coordenadas
+        // idênticas duplicadas e a lista quebrava com chave repetida.
+        val schroeder = PlaceResult(
+            name = "Schroeder",
+            address = "Schroeder, Santa Catarina, Região Sul, Brasil",
+            point = GeoPoint(-26.4115710, -49.0740410),
+        )
+        val other = PlaceResult(
+            name = "Giassi",
+            address = "Joinville, Santa Catarina",
+            point = GeoPoint(-26.3155717, -48.8435044),
+        )
+
+        assertEquals(
+            listOf(other, schroeder),
+            dedupeResults(listOf(other, schroeder, schroeder)),
+        )
+    }
 }

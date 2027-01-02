@@ -21,6 +21,13 @@ fun sortByDistance(results: List<PlaceResult>, origin: GeoPoint): List<PlaceResu
     results.sortedBy { result -> distanceMeters(origin, result.point) }
 
 /**
+ * Remove resultados idênticos mantendo a primeira ocorrência. O Nominatim
+ * devolve duplicatas com as mesmas coordenadas para alguns lugares (por
+ * exemplo, cidade e seu limite administrativo em "Schroeder").
+ */
+fun dedupeResults(results: List<PlaceResult>): List<PlaceResult> = results.distinct()
+
+/**
  * Busca de endereços no Nominatim (OpenStreetMap).
  *
  * Serviço público pensado para uso leve em desenvolvimento. Para volume
@@ -67,7 +74,7 @@ class PlaceSearchRepository(
             if (responseCode !in 200..299) {
                 throw IllegalStateException("Nominatim respondeu HTTP $responseCode")
             }
-            val results = parseResults(JSONArray(body))
+            val results = dedupeResults(parseResults(JSONArray(body)))
             if (near != null) sortByDistance(results, near) else results
         } finally {
             connection.disconnect()

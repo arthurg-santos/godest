@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -335,7 +335,12 @@ private fun SearchResultsContent(
             }
             state.searchResults.isNotEmpty() -> {
                 LazyColumn(modifier = Modifier.weight(1f)) {
-                    items(state.searchResults, key = { it.point.toKey() }) { result ->
+                    // Índice na chave: dois resultados podem dividir as mesmas
+                    // coordenadas e uma chave repetida derruba a LazyColumn.
+                    itemsIndexed(
+                        state.searchResults,
+                        key = { index, result -> "${result.point.toKey()}-$index" },
+                    ) { _, result ->
                         PlaceResultItem(
                             result = result,
                             origin = state.location?.point,
