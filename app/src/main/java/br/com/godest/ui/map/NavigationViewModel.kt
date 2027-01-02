@@ -1,6 +1,7 @@
 package br.com.godest.ui.map
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.godest.core.geo.GeoPoint
@@ -11,7 +12,9 @@ import br.com.godest.core.routing.RouteData
 import br.com.godest.core.routing.ValhallaRoutingRepository
 import br.com.godest.core.routing.advanceManeuverIndex
 import br.com.godest.core.routing.distanceToNextManeuver
+import br.com.godest.core.routing.distanceToRouteMeters
 import br.com.godest.core.routing.hasArrived
+import br.com.godest.core.routing.isOffRoute
 import br.com.godest.core.routing.maneuverAheadAnnouncement
 import br.com.godest.core.search.PlaceResult
 import br.com.godest.core.search.PlaceSearchRepository
@@ -39,6 +42,7 @@ data class NavigationUiState(
     val locationDenied: Boolean = false,
     val followLocation: Boolean = false,
     val navigationActive: Boolean = false,
+    val rerouting: Boolean = false,
     val arrived: Boolean = false,
     val maneuverIndex: Int = 0,
     val distanceToNextManeuverMeters: Double? = null,
@@ -64,6 +68,11 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
     // (0 = nada, 1 = anunciou a ~300m, 2 = anunciou a ~100m).
     private var announcedManeuverIndex = -1
     private var announcedStage = 0
+
+    // Recálculo de rota: quando o desvio começou e a última tentativa.
+    private var offRouteSinceElapsedMs: Long? = null
+    private var lastRerouteAttemptElapsedMs = 0L
+    private var rerouteJob: Job? = null
 
     init {
         val granted = locationSource.hasLocationPermission()
@@ -151,6 +160,7 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
     fun onPlaceSelected(place: PlaceResult) {
         announcedManeuverIndex = -1
         announcedStage = 0
+        offRouteSinceElapsedMs = null
         _uiState.update {
             it.copy(
                 destination = place,
@@ -184,6 +194,7 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
         if (state.route == null || state.navigationActive) return
         announcedManeuverIndex = -1
         announcedStage = 0
+        offRouteSinceElapsedMs = null
         _uiState.update {
             it.copy(
                 navigationActive = true,
@@ -198,8 +209,15 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
     fun onStopNavigation() {
         announcedManeuverIndex = -1
         announcedStage = 0
+        offRouteSinceElapsedMs = null
+        rerouteJob?.cancel()
         _uiState.update {
-            it.copy(navigationActive = false, arrived = false, maneuverIndex = 0)
+            it.copy(
+                navigationActive = false,
+                arrived = false,
+                maneuverIndex = 0,
+                rerouting = false,
+            )
         }
     }
 
@@ -265,6 +283,57 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
         }
 
         maybeAnnounceNextManeuver(route, newManeuverIndex, distanceToNext)
+        checkOffRoute(route, deviceLocation.point)
+    }
+
+    /**
+     * Se o motorista saiu da rota por alguns segundos, recalcula uma rota
+     * nova a partir da posição atual até o mesmo destino. O intervalo
+     * mínimo entre tentativas evita martelar o serviço de roteamento.
+     */
+    private fun checkOffRoute(route: RouteData, location: GeoPoint) {
+        if (_uiState.value.rerouting) return
+        val now = SystemClock.elapsedRealtime()
+        if (!isOffRoute(route.points, location)) {
+            offRouteSinceElapsedMs = null
+            return
+        }
+        val since = offRouteSinceElapsedMs ?: now.also { offRouteSinceElapsedMs = it }
+        val longEnoughOffRoute = now - since >= OFF_ROUTE_DURATION_MS
+        val cooldownElapsed = now - lastRerouteAttemptElapsedMs >= REROUTE_COOLDOWN_MS
+        if (longEnoughOffRoute && cooldownElapsed) {
+            triggerReroute(location, now)
+        }
+    }
+
+    private fun triggerReroute(location: GeoPoint, nowElapsedMs: Long) {
+        val destination = _uiState.value.destination?.point ?: return
+        offRouteSinceElapsedMs = null
+        lastRerouteAttemptElapsedMs = nowElapsedMs
+        _uiState.update { it.copy(rerouting = true) }
+        voiceGuide.speak(getApplication<Application>().getString(R.string.recalculating_route))
+        rerouteJob?.cancel()
+        rerouteJob = viewModelScope.launch {
+            try {
+                val newRoute = routingRepository.route(location, destination)
+                announcedManeuverIndex = -1
+                announcedStage = 0
+                _uiState.update {
+                    it.copy(
+                        route = newRoute,
+                        rerouting = false,
+                        maneuverIndex = 0,
+                        distanceToNextManeuverMeters = null,
+                        remainingDistanceMeters = newRoute.distanceMeters,
+                    )
+                }
+                if (_uiState.value.navigationActive) {
+                    announceCurrentNextManeuver()
+                }
+            } catch (_: Exception) {
+                _uiState.update { it.copy(rerouting = false) }
+            }
+        }
     }
 
     /**
@@ -396,5 +465,10 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
                 }
             }
         }
+    }
+
+    private companion object {
+        const val OFF_ROUTE_DURATION_MS = 5_000L
+        const val REROUTE_COOLDOWN_MS = 15_000L
     }
 }

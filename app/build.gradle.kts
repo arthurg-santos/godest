@@ -13,8 +13,8 @@ android {
         applicationId = "br.com.godest"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.1.1"
+        versionCode = 4
+        versionName = "1.1.2"
 
         // sherpa-onnx (voz Piper) é distribuído apenas para estas ABIs.
         ndk {

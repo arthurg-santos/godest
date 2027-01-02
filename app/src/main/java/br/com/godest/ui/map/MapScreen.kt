@@ -567,6 +567,14 @@ private fun NavigationContent(state: NavigationUiState, onStop: () -> Unit) {
                 .padding(top = 16.dp),
         )
     }
+    if (state.rerouting) {
+        Text(
+            text = stringResource(R.string.recalculating_route),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+    }
     when (state.voiceState) {
         VoiceGuideState.DOWNLOADING -> Text(
             text = stringResource(R.string.voice_downloading),

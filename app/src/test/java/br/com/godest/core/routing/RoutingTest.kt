@@ -125,6 +125,27 @@ class RoutingTest {
     }
 
     @Test
+    fun isOffRoute_detectsDeviationFromRoute() {
+        val points = listOf(
+            GeoPoint(0.0, 0.0),
+            GeoPoint(0.0, 0.001),
+            GeoPoint(0.0, 0.002),
+        )
+
+        // Sobre a rota (a poucos metros do ponto do meio): não desviou.
+        assertEquals(
+            false,
+            isOffRoute(points, GeoPoint(0.0001, 0.001)),
+        )
+        // Bem longe de qualquer ponto da rota: desviou.
+        assertEquals(
+            true,
+            isOffRoute(points, GeoPoint(0.005, 0.001)),
+        )
+        assertEquals(true, isOffRoute(emptyList(), GeoPoint(0.0, 0.0)))
+    }
+
+    @Test
     fun hasArrived_detectsDestinationProximity() {
         val route = RouteData(
             points = listOf(GeoPoint(0.0, 0.0), GeoPoint(0.0, 0.01)),

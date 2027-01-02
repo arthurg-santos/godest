@@ -49,6 +49,25 @@ fun distanceToNextManeuver(
     return distanceMeters(location, points[pointIndex])
 }
 
+/** Menor distância da posição atual até qualquer ponto da rota. */
+fun distanceToRouteMeters(points: List<GeoPoint>, location: GeoPoint): Double {
+    if (points.isEmpty()) return Double.MAX_VALUE
+    val nearest = nearestPointIndex(points, location)
+    return distanceMeters(points[nearest], location)
+}
+
+/**
+ * Verdadeiro quando a posição está longe demais de todos os pontos da rota.
+ * É o sinal de que o motorista saiu do caminho previsto.
+ */
+fun isOffRoute(
+    points: List<GeoPoint>,
+    location: GeoPoint,
+    thresholdMeters: Double = OFF_ROUTE_THRESHOLD_METERS,
+): Boolean = distanceToRouteMeters(points, location) > thresholdMeters
+
+const val OFF_ROUTE_THRESHOLD_METERS = 60.0
+
 fun hasArrived(
     route: RouteData,
     location: GeoPoint,
